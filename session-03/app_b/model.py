@@ -1,14 +1,20 @@
 """Everything that talks to the language model."""
 
+import logging
 import os
 
 from dotenv import load_dotenv
-from openai import OpenAI
+from openai import APIError, OpenAI
+
+logger = logging.getLogger(__name__)
 
 
 def create_client():
     """Connect to the provider using the address and key saved in .env."""
     load_dotenv()
+    missing = [k for k in ("LLM_BASE_URL", "LLM_API_KEY") if not os.environ.get(k)]
+    if missing:
+        raise RuntimeError(f"Missing {', '.join(missing)} - add them to your .env file.")
     return OpenAI(
         base_url=os.environ["LLM_BASE_URL"],
         api_key=os.environ["LLM_API_KEY"],
@@ -29,27 +35,39 @@ def build_system_prompt(settings):
 
 
 def build_messages(settings, history):
-    """Put the system prompt in front of the conversation so far."""
+    """Put the system prompt in front of the most recent turns."""
+    # Keep the current user message plus the previous (max_turns - 1) full turns.
+    keep = settings["history"]["max_turns"] * 2 - 1
     system_message = {"role": "system", "content": build_system_prompt(settings)}
-    return [system_message] + history
+    return [system_message] + history[-keep:]
 
 
 def ask_model(client, settings, history):
-    """Send the conversation to the model. Returns the reply and some stats."""
+    """Send the conversation to the model.
+
+    Returns {"reply", "truncated", "messages_sent", "tokens_in", "tokens_out"}
+    on success, or {"error": "..."} if the API request failed.
+    """
+    model = settings["model"]
+    messages = build_messages(settings, history)
+
     try:
-        messages = build_messages(settings, history)
         response = client.chat.completions.create(
-            model=settings["model"]["name"],
+            model=model["name"],
             messages=messages,
-            max_tokens=settings["model"].get("max_tokens", 200),
-            temperature=settings["model"].get("temperature", 0.7),
+            max_tokens=model["max_tokens"],
+            temperature=model["temperature"],
         )
-        return {
-            "reply": response.choices[0].message.content,
-            "messages_sent": len(messages),
-            "tokens_in": response.usage.prompt_tokens,
-            "tokens_out": response.usage.completion_tokens,
-        }
-    except Exception:
-        # Something went wrong with the request; let the chat keep going.
-        return None
+    except APIError as e:  # connection, auth, rate-limit and server errors
+        logger.exception("Model request failed")
+        return {"error": f"{type(e).__name__}: {e}"}
+
+    choice = response.choices[0]
+    usage = response.usage
+    return {
+        "reply": choice.message.content or "(the model returned an empty reply)",
+        "truncated": choice.finish_reason == "length",
+        "messages_sent": len(messages),
+        "tokens_in": usage.prompt_tokens if usage else "?",
+        "tokens_out": usage.completion_tokens if usage else "?",
+    }

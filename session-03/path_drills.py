@@ -31,23 +31,23 @@ with open(DATA_FOLDER / "api_response.json") as file:
 # ---------- Drills 1 and 2: read the path, predict the value ----------
 
 # Drill 1
-# My prediction:
+# My prediction: #skipper
 print("Drill 1:", conversation["assistant"])
 
 # Drill 2
-# My prediction:
+# My prediction: #its me
 print("Drill 2:", conversation["messages"][0]["content"])
 
 # ---------- Drills 3 and 4: write the path yourself ----------
 
 # Drill 3: the text of the LAST message in the saved conversation.
 # Replace None with a path that starts with conversation[
-drill_3 = None
+drill_3 = conversation ["messages"][5]["content"]
 print("Drill 3:", drill_3)
 
 # Drill 4: the reply text inside the API response.
 # Replace None with a path that starts with response[
-drill_4 = None
+drill_4 = response["choices"][0]["message"]["content"]
 print("Drill 4:", drill_4)
 
 # ---------- Drills 5 and 6: a value, or an error? ----------

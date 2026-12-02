@@ -11,13 +11,13 @@ from assistant import get_reply
 from storage import load_settings, new_conversation_id, save_conversation
 
 settings = load_settings()
-st.title(settings["assistant"]["name"])
+st.title(settings["assistant"]["name"]) #its the name of the chat bot
 
 # ---------- Part 1: this chat's history ----------
 # Streamlit runs this whole file again after every message. session_state
 # is the one place that survives, so the conversation lives there.
 if "messages" not in st.session_state:
-    st.session_state.messages = []
+    st.session_state.messages = [] # its creating a chat file names conversation ID
     st.session_state.conversation_id = new_conversation_id()
 
 for message in st.session_state.messages:

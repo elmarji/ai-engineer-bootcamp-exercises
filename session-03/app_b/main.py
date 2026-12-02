@@ -4,6 +4,7 @@ Run it from the terminal:
     python main.py
 """
 
+import logging
 from datetime import datetime
 
 from model import ask_model, create_client
@@ -36,11 +37,16 @@ def main():
         history.append({"role": "user", "content": user_text})
 
         result = ask_model(client, settings, history)
-        if result is None:
+        if "error" in result:
+            history.pop()  # drop the unanswered message so history stays valid
+            turn -= 1
+            print(f"\n(Request failed: {result['error']} - see sage.log. Try again.)")
             continue
 
         history.append({"role": "assistant", "content": result["reply"]})
         print(f"\n{name}: {result['reply']}")
+        if result["truncated"]:
+            print("(reply cut off - raise model.max_tokens in settings.json)")
 
         if settings["display"].get("show_stats", False):
             print(
@@ -54,6 +60,11 @@ def main():
 
 
 if __name__ == "__main__":
+    logging.basicConfig(
+        filename="sage.log",
+        level=logging.INFO,
+        format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+    )
     try:
         main()
     except KeyboardInterrupt:
