@@ -41,12 +41,12 @@ print("Drill 2:", conversation["messages"][0]["content"])
 # ---------- Drills 3 and 4: write the path yourself ----------
 
 # Drill 3: the text of the LAST message in the saved conversation.
-# Replace None with a path that starts with conversation[
-drill_3 = conversation ["messages"][5]["content"]
+# Path that starts with conversation[
+drill_3 = conversation["messages"][-1]["content"]
 print("Drill 3:", drill_3)
 
 # Drill 4: the reply text inside the API response.
-# Replace None with a path that starts with response[
+# Path that starts with response[
 drill_4 = response["choices"][0]["message"]["content"]
 print("Drill 4:", drill_4)
 
