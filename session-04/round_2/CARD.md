@@ -18,11 +18,11 @@ python session-04/round_2/check.py
 
 ## My notes
 
-- What kind of problem is this, going by the last line of the error?
-- What did my assistant tell me to do? Did that fix it?
-- What was really wrong, in one sentence:
-- The command that showed me:
-- Did the assistant finish the job, or send me to check something?
+- What kind of problem is this, going by the last line of the error? An authentication problem: a 401 means the server did not accept the key it was sent.
+- What did my assistant tell me to do? Did that fix it? By the time I asked, the stray `.env` was already gone. The assistant explained the 401 and ran the script and `check.py`, which printed PASS. It didn't need to fix anything.
+- What was really wrong, in one sentence: A hidden `.env` in `session-04/round_2/` held a dead key, and `load_dotenv()` found it before my real `.env` at the top of the repo.
+- The command that showed me: `ls -a` (inside `session-04/round_2/`)
+- Did the assistant finish the job, or send me to check something? It finished: it ran `check.py` itself and got PASS. It didn't need my key at any point.
 
 ## Hints
 
