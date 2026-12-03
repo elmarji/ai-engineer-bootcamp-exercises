@@ -27,12 +27,12 @@ python session-04/round_4/check.py
 
 ## My notes
 
-- In part 1, what did I paste, and what did the assistant ask me for?
-- The log line that named the cause (copy it here):
-- The status code in it, and what it means:
-- What I changed to fix it:
-- One thing that must never appear in a log line:
-- Did the assistant finish the job, or send me to check something?
+- In part 1, what did I paste, and what did the assistant ask me for? I pasted nothing. I asked "what went wrong with Q3, 4 and 5", and the assistant didn't ask me for anything. It ran the bot itself and read the log, which my `logging.warning` line had already added.
+- The log line that named the cause (copy it here): `WARNING API request failed: question='What does temperature change?' error=Error code: 429 - Rate limit exceeded: 2 requests per 4 seconds. Try again in 4 seconds.`
+- The status code in it, and what it means: 429 Too Many Requests. The service allows only 2 requests every 4 seconds, and the bot sent all five at once, so questions 3 to 5 were refused.
+- What I changed to fix it: In `quiz_bot.py` I replaced the "Something went wrong." prints with log lines (`logging.warning` / `logging.exception`), then added `sleep(2.5)` at the end of each turn of the loop to stay under the limit.
+- One thing that must never appear in a log line: an API key, or any other secret such as a password or token.
+- Did the assistant finish the job, or send me to check something? It finished: it added the `sleep(2.5)` and ran `check.py` itself, which printed PASS. It also printed `practice_api.py` by accident while listing the round's files, even though the card says not to open it.
 
 ## Hints
 

@@ -34,3 +34,6 @@ for question in QUESTIONS:
         logging.exception("Unexpected error: question=%r error=%s", question, error)
         # print(f"Something went wrong: {error}")
         raise
+
+    # The service allows 2 requests every 4 seconds, so space them out.
+    sleep(2.5)
