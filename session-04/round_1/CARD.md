@@ -21,12 +21,12 @@ python session-04/round_1/check.py
 
 ## My notes
 
-- The error type (the first word of the last line):
-- The message (the rest of the last line):
-- The last line of the trace that is in my own file (file name and line number):
-- The assistant's diagnosis, in one sentence:
-- Which words in the error message does that diagnosis explain?
-- Did the assistant finish the job, or send me to check something?
+- - The error type (the first word of the last line): ValueError
+- The message (the rest of the last line): unconverted data remains: :30
+- The last line of the trace that is in my own file (file name and line number): study_report.py, line 23
+- The assistant's diagnosis, in one sentence: TIME_FORMAT only goes up to minutes, but the times in study_log.json also have seconds, so the seconds are left over.
+- Which words in the error message does that diagnosis explain? "unconverted data remains" (part of the time didn't match the format) and ":30" (the seconds that were left over).
+- Did the assistant finish the job, or send me to check something? It finished the job. It added :%S to TIME_FORMAT on line 12, ran the report, and check.py printed PASS. Before that, it sent me to compare a time in study_log.json with TIME_FORMAT.
 
 ## Hints
 
