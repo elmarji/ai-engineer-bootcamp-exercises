@@ -18,11 +18,11 @@ python session-04/round_3/deploy_check.py
 
 ## My notes
 
-- The error type and message on the clean machine:
-- Why the app works in my Codespace:
-- What I changed, and in which file:
-- The two environments in this round are:
-- Did the assistant finish the job, or send me to check something?
+- The error type and message on the clean machine: `ModuleNotFoundError: No module named 'tabulate'`
+- Why the app works in my Codespace: `tabulate` was installed there by hand (`pip show tabulate` finds version 0.10.0), but nobody listed it in `requirements.txt`.
+- What I changed, and in which file: The `tabulate` line was already in `session-04/round_3/requirements.txt` when I started. I deleted it to watch the deploy check fail, then the assistant added it back.
+- The two environments in this round are: my Codespace, which has packages installed by hand, and the clean deploy host (a fresh venv in `~/.gauntlet/deploy_host`), which has only what `requirements.txt` lists.
+- Did the assistant finish the job, or send me to check something? It finished: it put `tabulate` back in `requirements.txt` and ran `deploy_check.py` itself, which printed PASS.
 
 ## Hints
 
